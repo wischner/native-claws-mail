@@ -156,7 +156,7 @@ Motif SDK after a debug build:
 
 ```sh
 docker run --rm --init -e HOME=/tmp -e ASAN_OPTIONS=detect_leaks=0 \
-  -v "$PWD:/work" -w /work wischner/gcc-x86_64-linux-motif:1.4.1 \
+  -v "$PWD:/work" -w /work wischner/gcc-x86_64-linux-motif:1.6.0 \
   python3 -B tests/ui/test_cde_session.py \
   --client build/platforms/linux-motif/debug/bin/blaise
 ```
@@ -183,11 +183,12 @@ debug build; the SDK supplies its standard fonts, XTest, xwininfo and ImageMagic
 ```sh
 docker run --rm --init -e HOME=/tmp -e ASAN_OPTIONS=detect_leaks=0 \
   -e CDE_SCREEN=1280x900 -v "$PWD:/work" -w /work \
-  wischner/gcc-x86_64-linux-motif:1.4.1 \
+  wischner/gcc-x86_64-linux-motif:1.6.0 \
   timeout 40 cde-xephyr python3 -B scripts/test/port_desktops.py linux-motif
+OPENLOOK_SDK=$(python3 -B -c 'from scripts.build.platforms import PLATFORMS; print(PLATFORMS["linux-openlook"]["image"])')
 docker run --rm --init -u "$(id -u):$(id -g)" \
   -e HOME=/tmp -e ASAN_OPTIONS=detect_leaks=0 -e OPENLOOK_SCREEN=1280x900 \
-  -v "$PWD:/work" -w /work native-openlook-sdk:2 \
+  -v "$PWD:/work" -w /work "$OPENLOOK_SDK" \
   timeout 40 openlook-xephyr python3 -B scripts/test/port_desktops.py linux-openlook
 ```
 
@@ -218,7 +219,8 @@ network, so the host needs no Python packages or OpenSSL runtime.
 
 The dialog capture runner also supports OPEN LOOK: run
 `python3 -B scripts/test/dialogs.py --backend linux-openlook --mode debug`
-inside `native-openlook-sdk:2` with `openlook-xephyr`. It captures all eight
+inside the OPEN LOOK SDK resolved by `scripts/build/platforms.py` with
+`openlook-xephyr`. It captures all eight
 secondary window types and minimum-size Compose/Address Book layouts under
 `build/ui-review/openlook-dialogs/`. The desktop suite checks captions against
 controls, equal dialog button dimensions and content containment after resize.

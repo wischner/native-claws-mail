@@ -24,7 +24,9 @@ patches under `scripts/build/patches/`, pulls the SDK images at the tags named
 in `platforms.json`, and builds the rest from Dockerfiles:
 `blaise-linux-sdl` from
 [`scripts/build/docker/linux-sdl`](../../scripts/build/docker/linux-sdl), and the
-Wayland and Windows SDKs from Native's own Dockerfiles.
+OPEN LOOK, Wayland/elementary and Windows SDKs from Native's own Dockerfiles.
+Their image tags include a hash of the Docker context, including patches and
+installers, so changed dependencies build a fresh SDK.
 
 The GEM backend uses `wischner/gcc-x86_64-gemix:latest`, a mutable tag. Record
 the resolved image digest when reproducing a build. Local runtime overrides

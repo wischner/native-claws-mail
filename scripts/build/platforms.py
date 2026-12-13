@@ -33,15 +33,22 @@ BUILD_TYPES = {'release': 'Release', 'debug': 'Debug'}
 
 
 def _resolve_images():
-    """Tag images built from this repository with a hash of their Dockerfile.
+    """Rebuild local SDKs when their Dockerfile or copied patches change.
 
-    The Makefile computes the same tag, so `make` and these scripts share one
-    image, and editing the Dockerfile builds a new one.
+    The SDL2 tag matches the Makefile. Native SDK contexts include patches
+    and installers, so hash every file in those contexts as well.
     """
     for spec in PLATFORMS.values():
-        if '{root}' in spec.get('dockerfile', '') and ':' not in spec['image']:
+        if 'dockerfile' in spec and ':' not in spec['image']:
             context = Path(spec['dockerfile'].format(root=ROOT, native=NATIVE))
             digest = hashlib.sha256((context / 'Dockerfile').read_bytes())
+            inputs = (sorted(context.rglob('*'))
+                      if '{native}' in spec['dockerfile'] else [])
+            for path in inputs:
+                if path.is_file() and path.name != 'Dockerfile':
+                    digest.update(path.relative_to(context).as_posix().encode())
+                    digest.update(b'\0')
+                    digest.update(path.read_bytes())
             spec['image'] += ':' + digest.hexdigest()[:12]
 
 

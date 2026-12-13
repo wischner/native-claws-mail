@@ -37,23 +37,23 @@ and `zip`. Every build goal runs inside one SDK image, so the host needs no
 compiler, headers or `../native` checkout:
 
 - **Image.** `scripts/build/docker/linux-sdl/Dockerfile` adds OpenSSL to
-  `wischner/gcc-x86_64-linux-sdl:1.3.0` (GCC 11, CMake, SDL2). The first `make`
+  `wischner/gcc-x86_64-linux-sdl:1.5.0` (GCC 11, CMake, SDL2). The first `make`
   builds it as `blaise-linux-sdl:<hash of the Dockerfile>`, so editing the
   Dockerfile builds a new image. `DOCKER_IMAGE=...` uses another image.
 - **Native.** [Native](https://github.com/wischner/native) is fetched into
   `build/deps/native` at the commit pinned in `scripts/build/fetch_native.sh`.
-  The pin is Native commit `33ead43`, newer than v1.1.0, including
-  `app_wnd::set_icon()`, `set_icon_text()` and the OPEN LOOK popup-spacing, toolbar-text focus,
-  button-caption and single-line text alignment fixes. The previous Haiku,
-  Motif and OPEN LOOK fixes are included upstream. One local patch adds the
-  missing native OPEN LOOK scrollbar to the styled message reader. See
+  The pin is Native v1.1.6 (`29628ad`), including the latest control,
+  dialog and backend fixes. One local patch adds the native OPEN LOOK
+  scrollbar to the styled message reader. See
   [Native integration](docs/notes/NATIVE-CHANGES.md).
   `NATIVE_REF=<commit, tag or branch> make` builds another revision;
   `NATIVE_ROOT=/path/to/native make` builds against your own checkout.
-- **OPEN LOOK SDK.** Platform builds and F5 use `native-openlook-sdk:2`,
-  built from the pinned Native dependency's `scripts/linux/openlook/Dockerfile`.
-  It includes OPEN LOOK v0.5.0, XView menu spacing and centered button captions; the
-  older 1.3.1 toolchain image lacks the compact menu-bar bottom inset.
+- **Platform SDKs.** Published compiler images are SDL2 1.5.0, X11 1.8.0,
+  Motif 1.6.0, Window Maker 1.6.0 and Haiku 1.4.0. GEM uses `latest`
+  (currently 1.8.0). OPEN LOOK, GTK/elementary and Windows SDKs are built
+  from Native v1.1.6's Docker contexts. Their `blaise-*-sdk` tags hash the
+  Dockerfile and supporting files, so dependency updates rebuild changed SDKs.
+  OPEN LOOK includes Native's SDK 3 menu, caption and text-scroll fixes.
 - **Output.** Objects go to `build/sdl2/<mode>/`, binaries to `bin/`, release
   zips to `dist/`.
 

@@ -24,7 +24,7 @@
         }
     },
     "linux-x11": {
-        "image": "wischner/gcc-x86_64-linux-x11:1.6.0",
+        "image": "wischner/gcc-x86_64-linux-x11:1.8.0",
         "cmake": [
             "-DTOOLKIT=X11"
         ],
@@ -48,7 +48,7 @@
         }
     },
     "linux-motif": {
-        "image": "wischner/gcc-x86_64-linux-motif:1.4.1",
+        "image": "wischner/gcc-x86_64-linux-motif:1.6.0",
         "cmake": [
             "-DTOOLKIT=MOTIF"
         ],
@@ -72,7 +72,7 @@
         }
     },
     "linux-openlook": {
-        "image": "native-openlook-sdk:2",
+        "image": "blaise-openlook-sdk",
         "dockerfile": "{native}/scripts/linux/openlook",
         "cmake": [
             "-DTOOLKIT=OPENLOOK"
@@ -98,7 +98,7 @@
         }
     },
     "linux-wmaker": {
-        "image": "wischner/gcc-x86_64-linux-window-maker:1.4.1",
+        "image": "wischner/gcc-x86_64-linux-window-maker:1.6.0",
         "cmake": [
             "-DTOOLKIT=WMAKER"
         ],
@@ -155,7 +155,7 @@
         }
     },
     "haiku": {
-        "image": "wischner/gcc-x86_64-haiku:1.1.0",
+        "image": "wischner/gcc-x86_64-haiku:1.4.0",
         "cmake": [
             "-DCMAKE_TOOLCHAIN_FILE={native}/scripts/cmake/toolchain-haiku.cmake"
         ],
@@ -176,7 +176,7 @@
         }
     },
     "linux-wayland": {
-        "image": "native-wayland-sdk:24.04",
+        "image": "blaise-wayland-sdk",
         "cmake": [
             "-DTOOLKIT=WAYLAND"
         ],
@@ -196,7 +196,7 @@
         }
     },
     "linux-elementary": {
-        "image": "native-wayland-sdk:24.04",
+        "image": "blaise-wayland-sdk",
         "cmake": [
             "-DTOOLKIT=ELEMENTARY"
         ],
@@ -216,7 +216,7 @@
         }
     },
     "windows": {
-        "image": "native-windows-winui-sdk:24.04",
+        "image": "blaise-windows-winui-sdk",
         "cmake": [
             "-DCMAKE_TOOLCHAIN_FILE={native}/scripts/cmake/toolchain-mingw.cmake"
         ],

@@ -1,21 +1,22 @@
 diff --git a/docs/manuals/book-of-native/FEATURE-MATRIX.md b/docs/manuals/book-of-native/FEATURE-MATRIX.md
-index 1db083e..3c9497c 100644
+index ad0ff6f..a201c3e 100644
 --- a/docs/manuals/book-of-native/FEATURE-MATRIX.md
 +++ b/docs/manuals/book-of-native/FEATURE-MATRIX.md
-@@ -9,6 +9,13 @@ boxes preserve/wrap paragraphs, allow scrolling, and traverse their buttons.
+@@ -9,6 +9,14 @@ A “PASS” in an earlier run is not a claim that every later revision is clean
+ track outstanding diagnostics and manual acceptance. Superseded suite counts
+ are retained only as evidence, not repeated in the front-door manuals.
  
- # Feature Matrix
- 
-+## OPEN LOOK editor scrolling (2026-11-25)
++## OPEN LOOK editor scrolling (2026-12-13)
 +
 +The painted `code_edit` host includes an automatic native XView vertical
 +scrollbar. Its logical-row range and thumb follow document changes, wheel
 +and caret navigation, and resizing; native scrollbar requests change the
 +viewport without moving the selection. Short documents hide the bar.
++Editor scrollbar requests are handled before generic canvas scrolling.
 +
- ## Top-level window icons (2026-11-25)
+ ## OPEN LOOK edit form traversal (2026-12-07)
  
- `app_wnd::set_icon()` shares one `img` with a top-level window. Adapters fit
+ CTL-001 reproduced in the actual Vision edit form under XTest: traversal
 diff --git a/docs/manuals/book-of-native/PATTERNS-CODE-EDIT.md b/docs/manuals/book-of-native/PATTERNS-CODE-EDIT.md
 index 33b548b..63e5fec 100644
 --- a/docs/manuals/book-of-native/PATTERNS-CODE-EDIT.md
@@ -53,26 +54,26 @@ index c202b1c..eaf9ac9 100644
  
  1. Keep a `code_edit` and a button as window members.
 diff --git a/docs/notes/CUSTOM.md b/docs/notes/CUSTOM.md
-index ed5622f..d453756 100644
+index 816806b..dca8df9 100644
 --- a/docs/notes/CUSTOM.md
 +++ b/docs/notes/CUSTOM.md
-@@ -1,5 +1,11 @@
+@@ -11,5 +11,11 @@ resize flags and width limits are honored.
  # Native Versus Custom Control Audit
  
-+OPEN LOOK editor scrolling review (2026-11-25): `code_edit` retains its
++OPEN LOOK editor scrolling review (2026-12-13): `code_edit` retains its
 +**C/H** kind, combining the portable styled document painter with an actual
 +XView vertical scrollbar. The bar appears for overflow and follows wheel,
 +caret and resize changes. Styled spans and editor overlays still require
 +the shared painter; no application-painted scrollbar is introduced.
 +
- OPEN LOOK hosted-text review (2026-11-24): native Panel text fields retain
- their **N** implementation. Keyboard dispatch publishes the windowless caret
- item as the portable focus owner before delivering keys, so a toolbar canvas
+ OPEN LOOK edit-form focus review (2026-12-07): combo and picker classifications
+ are unchanged. Editable combos focus their native text item and route keys
+ through a private companion-item association. Picker inner editors remain
 diff --git a/docs/standards/ARCHITECTURE.md b/docs/standards/ARCHITECTURE.md
-index 1088396..1356cbb 100644
+index 34d0a1a..62fc88d 100644
 --- a/docs/standards/ARCHITECTURE.md
 +++ b/docs/standards/ARCHITECTURE.md
-@@ -1367,6 +1367,13 @@ ranges in multiple-selection mode; native adapters retain the same modifiers.
+@@ -1411,6 +1411,13 @@ steps; build/runtime evidence and manual desktop results remain separate.
  
  ## 14. Source editing
  
@@ -165,10 +166,10 @@ index 4ef8be9..8dca166 100644
  
      void code_edit::handle_hover(point position) {
 diff --git a/lib/native/toolkits/openlook/collections.cpp b/lib/native/toolkits/openlook/collections.cpp
-index 7d774cd..be7faa8 100644
+index fc31a24..9c9545a 100644
 --- a/lib/native/toolkits/openlook/collections.cpp
 +++ b/lib/native/toolkits/openlook/collections.cpp
-@@ -131,7 +131,19 @@ namespace
+@@ -334,7 +334,19 @@ namespace
          const int scrollbar_extent = std::max(
              1, scrollbar_width_for_scale(WIN_SCALE_MEDIUM));
  
@@ -189,19 +190,19 @@ index 7d774cd..be7faa8 100644
              const int object = std::max(
                  1, static_cast<int>(icons->get_content_dimensions().h));
              configure_scrollbar(state.vertical_scrollbar,
-@@ -310,7 +322,10 @@ namespace
-             const int start = static_cast<int>(xv_get(
-                 scrollbar, SCROLLBAR_VIEW_START));
-             if (scrollbar == state->vertical_scrollbar) {
--                if (auto *icons =
-+                if (auto *editor =
-+                        dynamic_cast<native::code_edit *>(owner)) {
-+                    editor->on_native_scroll(start);
-+                } else if (auto *icons =
-                         dynamic_cast<native::icon_view *>(owner)) {
-                     icons->set_scroll_offset(start);
-                 } else if (auto *tree =
-@@ -853,6 +868,7 @@ namespace
+@@ -541,7 +553,10 @@ namespace
+             auto *content = dynamic_cast<native::canvas *>(owner);
+             const bool horizontal =
+                 scrollbar == state->horizontal_scrollbar;
+-            if (content &&
++            auto *editor = dynamic_cast<native::code_edit *>(owner);
++            if (editor && scrollbar == state->vertical_scrollbar) {
++                editor->on_native_scroll(start);
++            } else if (content &&
+                 (horizontal || scrollbar == state->vertical_scrollbar)) {
+                 native::canvas_scroll_position position =
+                     content->get_scroll_position();
+@@ -1099,6 +1114,7 @@ namespace
              linux::openlook::wnd_bindings.register_pair(panel, &owner);
              configure_paint_window(owner, *state, paint_window);
              const bool vertical =

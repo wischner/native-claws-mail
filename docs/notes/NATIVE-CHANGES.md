@@ -5,9 +5,29 @@ These extend [Native](https://github.com/wischner/native);
 commit Blaise builds against. A contract added to Native has to work on every
 backend, so nothing here is SDL2-only.
 
-## Dependency update — 2026-11-25
+## Dependency update — 2026-12-13
 
-The current pin is `33ead4375d26271cee36c40910e1d8bde12e7cd2`
+The current pin is Native v1.1.6,
+`29628ad666e62a595b70ca71714978c7c7ffc720`, the latest upstream tag and
+HEAD verified on this date. The OPEN LOOK editor scrollbar fix remains
+local. Its patch is rebased onto v1.1.6 and handles editor scrollbar
+requests before the new generic canvas-scroll dispatch.
+
+Compiler images were refreshed from Docker Hub: SDL2 1.5.0, X11 1.8.0,
+Motif 1.6.0, Window Maker 1.6.0, Haiku 1.4.0 and GEM `latest` (1.8.0).
+OPEN LOOK, GTK/elementary and Windows use the Docker contexts shipped with
+this Native revision. Their project-local image tags hash the full context,
+including patches and SDK installers, to avoid reusing stale images after
+a dependency update. SDL2 retains the Dockerfile hash shared with Make.
+
+All ten backends compile and all unit tests pass. Desktop checks pass on
+SDL2, X11, Motif and OPEN LOOK; Window Maker and GEM have outstanding
+layout assertions. See [platform status](PLATFORM-STATUS.md) for counts
+and the physical OPEN LOOK scrollbar validation.
+
+## Previous dependency update — 2026-11-25
+
+The pin at this update was `33ead4375d26271cee36c40910e1d8bde12e7cd2`
 ("Add app_wnd::set_icon_text() and GEMix desktop program icons."),
 the latest upstream commit at this update. It adds `app_wnd::set_icon_text()`
 to the previous pin `5643515827b329fcfe7c25caccc2451786c9a962`, which added
@@ -277,8 +297,8 @@ older server can reintroduce menu or startup failures.
 
 ### GEM toolbar consistency
 
-Blaise pins Native commit
-`33ead4375d26271cee36c40910e1d8bde12e7cd2` in
+Blaise pins Native v1.1.6 commit
+`29628ad666e62a595b70ca71714978c7c7ffc720` in
 `scripts/build/fetch_native.sh`. Normal Make, CMake and VS Code builds fetch
 this revision automatically; no `NATIVE_ROOT` override is required. A custom
 Native checkout must include the shared toolbar and standard-icon APIs.

@@ -1,9 +1,38 @@
 # Platform status
 
-Updated 2026-11-24. Results below are dated observations, not a claim that every
-backend was retested on the final tree. The desktop test enters through Native's
+Updated 2026-12-13. Results below are dated observations, not a claim that every
+backend received runtime validation. The desktop test enters through Native's
 public input hooks; it does not prove every backend's physical input routing.
 See [TESTING.md](TESTING.md).
+
+## Native v1.1.6 dependency refresh — 2026-12-13
+
+The update uses Native `29628ad666e62a595b70ca71714978c7c7ffc720`, the
+rebased OPEN LOOK editor scrollbar patch, refreshed published compiler images
+and rebuilt local SDK contexts. `make -j8 all test` passed: the application
+built and all 734 unit assertions passed with ASan/UBSan. All ten configured
+backends compiled successfully, including Haiku and Windows cross builds.
+GTK, elementary, Haiku and Windows were compile-checked only.
+
+SDL2, X11, Motif and OPEN LOOK each passed all 1,518 desktop assertions in
+release mode. The existing OPEN LOOK physical-input scenario was also run
+against the release binary: toolbar search/clearing, native scrollbar dragging,
+short-message scrollbar hiding, message selection, resizing and divider dragging
+all passed.
+
+Window Maker compiled and passed 1,515/1,518 desktop assertions. Its three
+failures are the pane-width comparison at `tests/ui/test_desktop.cpp:234`,
+the same assertion recorded in the earlier platform results.
+GEM compiled and passed 1,527/1,528 assertions; the default window-width
+comparison at `tests/ui/test_desktop.cpp:198` failed with both the selected
+local GEM server and the newly pulled 1.8.0 image's bundled server.
+The complete platform test command therefore remains unsuccessful.
+
+Logs for this refresh are under ignored `build/dependency-update/` and
+`build/platforms/<backend>/release/`. These checks do not establish sanitizer
+cleanliness for the Native UI library or runtime behavior on cross targets.
+
+## Earlier validation
 
 The 2026-11-24 update to Native `67a1c61` rebuilt SDL2, Motif and OPEN LOOK
 in debug mode without local dependency patches. All three passed 1,160 desktop

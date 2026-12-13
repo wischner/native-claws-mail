@@ -7,9 +7,9 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 url=${NATIVE_URL:-https://github.com/wischner/native.git}
-# Native post-v1.1.0 revision, including window icons, icon text and OPEN LOOK fixes;
+# Native v1.1.6, including the latest control, dialog and backend fixes;
 # see docs/notes/NATIVE-CHANGES.md.
-ref=${NATIVE_REF:-33ead4375d26271cee36c40910e1d8bde12e7cd2}
+ref=${NATIVE_REF:-29628ad666e62a595b70ca71714978c7c7ffc720}
 dest="$root/build/deps/native"
 stamp="$root/build/deps/native.ref"
 # Carry backend fixes until they are in the pinned release.
